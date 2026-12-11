@@ -14,19 +14,20 @@ static void divide(t_stack **a, int start, int end, t_bench *bench)
 
 static void merge(t_stack **a, int start, int mid, int end, t_bench *bench)
 {
-	t_stack *head;
+	t_stack *a_head;
 	t_stack *b;
 	t_stack *b_head;
 	int i;
 	int j;
-
-	i = start;
-	j = mid;
 	
-	head = *a;
+	i = 0;
+	a_head = *a;
 	b = *a;
-	while (b->index < mid)
+	while (i < mid)
+	{
 		b = b->next;
+		i++;
+	}
 	b_head = b;
 	while ((*a)->index < b->index)
 	{
