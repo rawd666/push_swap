@@ -1,71 +1,100 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   sort_complex.c                                     :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rawabdal <marvin@42.fr>                    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/15 17:41:46 by rawabdal          #+#    #+#             */
+/*   Updated: 2026/12/15 17:48:01 by rawabdal         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "push_swap.h"
 
-static void set_pointer(t_stack *a, t_stack *t, int num)
+static int	run_len(int n, int w, int j)
 {
-	int i;
+	if (j * w >= n)
+		return (0);
+	if ((j + 1) * w <= n)
+		return (w);
+	return (n - j * w);
+}
 
-	i = 0;
-	*t = *a;
-	while (i < num)
+static void	take(t_merge *m, int from_a, int to_a)
+{
+	if (from_a && to_a)
+		ra(m->a, m->bench);
+	else if (!from_a && !to_a)
+		rb(m->b, m->bench);
+	else if (to_a)
 	{
-		*t = *t->next;
-		i++;
+		pa(m->a, m->b, m->bench);
+		ra(m->a, m->bench);
+	}
+	else
+	{
+		pb(m->a, m->b, m->bench);
+		rb(m->b, m->bench);
 	}
 }
 
-static void merge(t_stack **a_head, int start, int mid, int end, t_bench *bench)
+static void	merge(t_merge *m, int la, int lb, int to_a)
 {
-	t_stack *a;
-	t_stack *b;
-	t_stack *b_head;
-	t_stack *tmp;
-
-	set_pointer(*a_head, a, start);
-	set_pointer(*a_head, b, mid);
-	b_head = b;
-	while (a != b_head)
+	while (la > 0 || lb > 0)
 	{
-		while (b)
+		if (lb == 0 || (la > 0 && (*m->a)->content < (*m->b)->content))
 		{
-			if ((a)->content > b->content)
-			{
-				tmp = b_head;
-				while (tmp->next != b)
-					tmp = tmp->next;
-				pa(*a, b, bench);
-				tmp->next = b;
-			}
-			b = b->next;
+			take(m, 1, to_a);
+			la--;
 		}
-		a = (a)->next;
+		else
+		{
+			take(m, 0, to_a);
+			lb--;
+		}
 	}
 }
 
-static void divide(t_stack **a, int start, int end, t_bench *bench)
+static int	check(t_stack **a, t_stack **b, t_bench *bench)
 {
-	int mid;
+	int		n;
 
-	if (start > end)
-		return ;
-	mid = ((end - start) / 2) + 1;
-	divide(a, start, mid, bench);
-	divide(a, mid, end, bench);
-	merge(a, start, mid, end, bench);
+	n = stack_size(*a);
+	if (n < 2)
+		return (0);
+	if (n < 6)
+	{
+		sort_simple(a, b, bench);
+		return (0);
+	}
+	return (n);
 }
 
-void sort_complex(t_stack **a, t_bench *bench)
+void	sort_complex(t_stack **a, t_stack **b, t_bench *bench)
 {
-	int start;
-	int end;
+	t_merge	m;
+	int		n;
+	int		w;
+	int		k;
 
-	if(!*a)
-		return ;
-	//merge sort
-	//split in half
-	start = ((*a)->index);
-	end = (stack_size(*a));
-
-	divide(a, start, end, bench);
-
-	write(1,"complex\n",8);
+	n = check(a, b, bench);
+	m.a = a;
+	m.b = b;
+	m.bench = bench;
+	k = 0;
+	while (k++ < n / 2)
+		pb(a, b, bench);
+	w = 1;
+	while (w < n)
+	{
+		k = 0;
+		while (2 * k * w < n)
+		{
+			merge(&m, run_len(n, w, 2 * k), run_len(n, w, 2 * k + 1),
+				k % 2 == 0);
+			k++;
+		}
+		w *= 2;
+	}
 }
